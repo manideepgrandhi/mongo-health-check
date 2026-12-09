@@ -1,0 +1,4 @@
+#!/usr/bin/env bash
+# Test stand-in for "sendmail -t": saves the message so the test can read it.
+printf '%s\n' "$*" > "$MHC_STUB_MAIL_OUT.args"
+cat > "$MHC_STUB_MAIL_OUT"

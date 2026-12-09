@@ -1,0 +1,14 @@
+#!/usr/bin/env bash
+# Test stand-in for mongosh: prints a recorded collector result (tests/fixtures/<port>.json)
+# with Windows line endings (\r\n), the way mongosh.exe can on Git Bash.
+# It also checks the password arrives only through the environment, never on the command line.
+want=$(printf '%s' "${MHC_STUB_EXPECT_PW:-}" | od -An -v -tx1 | tr -d ' \n\r')
+for a in "$@"; do
+  if [[ -n ${MHC_STUB_EXPECT_PW:-} && $a == *"$MHC_STUB_EXPECT_PW"* ]]; then echo "password found on the command line" >&2; exit 9; fi
+done
+[[ " $* " == *" --nodb "* && " $* " == *" --norc "* && "$*" == *collect.js* ]] || { echo "unexpected arguments: $*" >&2; exit 8; }
+f="$MHC_STUB_FIXTURES/$MHC_PORT.json"
+if [[ "${MHC_PASSWORD_HEX:-}" != "$want" ]]; then printf 'MHC_JSON:{"ok":false,"error":"Authentication failed."}\r\n'; exit 0; fi
+[[ -f $f ]] || { echo "no fixture for port $MHC_PORT" >&2; exit 1; }
+printf 'Current Mongosh Log ID: test\r\n'
+printf 'MHC_JSON:%s\r\n' "$(tr -d '\r\n' < "$f")"

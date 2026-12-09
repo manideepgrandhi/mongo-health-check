@@ -1,0 +1,79 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+env:
+  MONGODB_VERSION: "8.0.40"
+  MONGOSH_VERSION: "2.14.3"
+
+jobs:
+  linux:
+    name: Linux (real MongoDB replica set)
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: Syntax check
+        run: bash -n mongo_health_check.sh && for f in tests/*.sh; do bash -n "$f"; done
+      - name: Offline tests (recorded MongoDB answers)
+        run: bash tests/run_tests.sh
+      - name: Download MongoDB and mongosh
+        run: |
+          M="$RUNNER_TEMP/mongo"; mkdir -p "$M/bin"
+          curl -sSL "https://fastdl.mongodb.org/linux/mongodb-linux-x86_64-ubuntu2404-${MONGODB_VERSION}.tgz" | tar xz -C "$M"
+          curl -sSL "https://downloads.mongodb.com/compass/mongosh-${MONGOSH_VERSION}-linux-x64.tgz" | tar xz -C "$M"
+          cp "$M"/mongodb-linux-*/bin/* "$M"/mongosh-*/bin/* "$M/bin/"
+          "$M/bin/mongod" --version | head -n 1
+      - name: Real MongoDB test (3-member replica set + closed port, SSH run locally)
+        env:
+          MHC_IT_PW: ci-test-only-password
+        run: |
+          bash tests/setup_test_rs.sh "$RUNNER_TEMP/mongo/bin" "$RUNNER_TEMP/rs"
+          MHC_IT_MONGOSH="$RUNNER_TEMP/mongo/bin/mongosh" MHC_IT_OUT="$RUNNER_TEMP/it" bash tests/integration_real.sh ssh-local
+      - name: Upload sample reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: linux-reports
+          path: ${{ runner.temp }}/it/reports
+
+  windows:
+    name: Windows Git Bash (real MongoDB replica set)
+    runs-on: windows-latest
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v4
+      - name: Tools
+        run: |
+          bash --version | head -n 1
+          command -v jq || choco install jq -y --no-progress
+          jq --version
+      - name: Offline tests (recorded MongoDB answers, \r\n output like mongosh.exe)
+        run: bash tests/run_tests.sh
+      - name: Download MongoDB and mongosh
+        run: |
+          M="$(cygpath -u "$RUNNER_TEMP")/mongo"; mkdir -p "$M/bin"; cd "$M"
+          curl -sSLo mongodb.zip "https://fastdl.mongodb.org/windows/mongodb-windows-x86_64-${MONGODB_VERSION}.zip"
+          curl -sSLo mongosh.zip "https://downloads.mongodb.com/compass/mongosh-${MONGOSH_VERSION}-win32-x64.zip"
+          7z x -y mongodb.zip > /dev/null && 7z x -y mongosh.zip > /dev/null
+          cp "$(dirname "$(find . -name mongod.exe | grep -v '^./bin/' | head -n 1)")"/* bin/
+          cp "$(dirname "$(find . -name mongosh.exe | grep -v '^./bin/' | head -n 1)")"/* bin/
+          ls bin
+          ./bin/mongod.exe --version | head -n 1
+      - name: Real MongoDB test (3-member replica set + closed port)
+        env:
+          MHC_IT_PW: ci-test-only-password
+        run: |
+          T="$(cygpath -u "$RUNNER_TEMP")"
+          bash tests/setup_test_rs.sh "$T/mongo/bin" "$T/rs"
+          MHC_IT_MONGOSH="$T/mongo/bin/mongosh.exe" MHC_IT_OUT="$T/it" bash tests/integration_real.sh
+      - name: Upload sample reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: windows-reports
+          path: ${{ runner.temp }}/it/reports
