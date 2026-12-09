@@ -1,0 +1,11 @@
+#!/usr/bin/env bash
+# Test stand-in for ssh: prints recorded Linux /proc and df output with \r\n line endings.
+# MHC_STUB_SSH_LOCAL=yes runs the remote command on this machine instead (for the real-MongoDB test on Linux).
+[[ ${MHC_STUB_SSH_FAIL:-} == yes ]] && { echo "ssh: connect to host: Connection refused" >&2; exit 255; }
+if [[ ${MHC_STUB_SSH_LOCAL:-} == yes ]]; then bash -c "${!#}"; exit; fi
+printf -- '---UP\r\n20520.55 150000.10\r\n---DF\r\n'
+printf 'Filesystem     1024-blocks      Used Available Capacity Mounted on\r\n'
+printf '/dev/nvme0n1p1    52428800  15728640  36700160      30%% /\r\n'
+printf '/dev/nvme1n1     524288000 440401920  83886080      84%% /data\r\n'
+printf '/dev/nvme2n1      20971520  17825792   3145728      85%% /var/log\r\n'
+printf -- '---CPU\r\ncpu  1000 0 1000 8000 0 0 0 0 0 0\r\ncpu  1100 0 1100 8200 0 0 0 0 0 0\r\n'

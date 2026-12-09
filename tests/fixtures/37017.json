@@ -1,0 +1,138 @@
+{
+ "ok": true,
+ "collected_ms": 1796800000000,
+ "response_ms": 3,
+ "build": {
+  "version": "8.0.40"
+ },
+ "hello": {
+  "setName": "rs0",
+  "primary": true,
+  "secondary": false,
+  "arbiter": false,
+  "mongos": false,
+  "me": "127.0.0.1:37017"
+ },
+ "status": {
+  "process": "mongod",
+  "uptime_sec": 3899520,
+  "local_time_ms": 1796819320272,
+  "mem_resident_mb": 12480,
+  "mem_virtual_mb": 28960,
+  "conn_current": 312,
+  "conn_available": 50888,
+  "asserts": {
+   "regular": 0,
+   "warning": 0,
+   "msg": 0,
+   "user": 2,
+   "rollovers": 0
+  }
+ },
+ "host": {
+  "os_name": "Amazon Linux 2023",
+  "os_version": "Kernel 6.1.112-122.189.amzn2023.x86_64",
+  "kernel": "6.1.112-122.189.amzn2023.x86_64",
+  "cpus": 8,
+  "ram_mb": 32156,
+  "hostname": "orders-prd-mongo:37017"
+ },
+ "repl": {
+  "set": "rs0",
+  "members": [
+   {
+    "name": "127.0.0.1:37017",
+    "state": "PRIMARY",
+    "health": 1,
+    "optime_ms": 1796800000000,
+    "heartbeat_ms": null,
+    "self": true
+   },
+   {
+    "name": "127.0.0.1:37018",
+    "state": "SECONDARY",
+    "health": 1,
+    "optime_ms": 1796799975000,
+    "heartbeat_ms": 1796799998500,
+    "self": false
+   },
+   {
+    "name": "127.0.0.1:37019",
+    "state": "SECONDARY",
+    "health": 1,
+    "optime_ms": 1796799999000,
+    "heartbeat_ms": 1796799998000,
+    "self": false
+   }
+  ]
+ },
+ "disk": {
+  "total_bytes": 536870912000,
+  "used_bytes": 225485783040
+ },
+ "log": {
+  "scanned": 1024,
+  "fatal_n": 0,
+  "error_n": 0,
+  "lines": []
+ },
+ "dbs": [
+  {
+   "name": "admin",
+   "size_bytes": 176128,
+   "collections": 3,
+   "indexes": 4,
+   "readable": true
+  },
+  {
+   "name": "config",
+   "size_bytes": 221184,
+   "collections": 8,
+   "indexes": 12,
+   "readable": true
+  },
+  {
+   "name": "local",
+   "size_bytes": 3289088,
+   "collections": 9,
+   "indexes": 8,
+   "readable": true
+  },
+  {
+   "name": "orders",
+   "size_bytes": 3702784,
+   "collections": 3,
+   "indexes": 5,
+   "readable": true
+  },
+  {
+   "name": "reports",
+   "size_bytes": 73728,
+   "collections": 1,
+   "indexes": 1,
+   "readable": true
+  }
+ ],
+ "colls": {
+  "scanned": 4,
+  "truncated": false,
+  "top": [
+   {
+    "ns": "orders.order_events",
+    "docs": 412905118,
+    "data_bytes": 65929000000,
+    "storage_bytes": 30000000000,
+    "index_bytes": 19542000000,
+    "indexes": 5
+   },
+   {
+    "ns": "orders.orders",
+    "docs": 98221004,
+    "data_bytes": 37366000000,
+    "storage_bytes": 15000000000,
+    "index_bytes": 10307000000,
+    "indexes": 7
+   }
+  ]
+ }
+}

@@ -1,0 +1,6 @@
+# Servers for mongo_health_check.sh, one per line as host:port
+# Copy this file to servers.txt (or the name in servers_file) and edit it.
+# Lines starting with # and empty lines are ignored.
+orders-prd-mongo01:27017
+orders-prd-mongo02:27017
+reports-mongo03:27017
