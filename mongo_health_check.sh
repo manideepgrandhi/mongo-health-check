@@ -216,6 +216,8 @@ ssh_collect() { # host outfile
 # ---------------------------------------------------------------- run
 RUN_STAMP=$(date +%Y%m%d_%H%M%S)
 RUN_TIME=$(date '+%d %b %Y %H:%M %Z')
+# Git Bash time zone names are unreliable (UTC shows as "CUT"), so show the offset there instead.
+[[ $IS_WIN == yes ]] && RUN_TIME=$(date '+%d %b %Y %H:%M UTC%:z')
 NOW_MS=$(now_ms)
 n=0
 while IFS= read -r line || [[ -n $line ]]; do
