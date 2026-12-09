@@ -230,3 +230,131 @@ ERROR: setting 'disk_warn_pct' is missing from /home/dbops/broken.conf
 $ echo $?
 3
 ```
+
+## 12. Password from an environment variable or from a password file
+
+The conf names where the password comes from. It never holds the password itself.
+The environment variable is checked first. If it is empty or not set, the password file is used.
+
+**A. Environment variable** (good for a manual run)
+
+```
+## in mongo_health_check.conf
+password_env = MONGO_PASSWORD
+password_file =
+```
+
+Set the variable in the same terminal before the run (Linux and Git Bash are the same):
+
+```bash
+read -rs MONGO_PASSWORD      # type the password and press Enter; nothing is shown
+export MONGO_PASSWORD
+./mongo_health_check.sh
+```
+
+**B. Password file** (good for cron and scheduled runs)
+
+```
+## in mongo_health_check.conf
+password_env =
+password_file = /home/dbops/.mongo_pw
+```
+
+Create the file so only you can read it:
+
+```bash
+umask 077                                       # new file is created private
+printf '%s\n' 'your-password' > /home/dbops/.mongo_pw
+chmod 600 /home/dbops/.mongo_pw                 # owner can read and write, nobody else
+ls -l /home/dbops/.mongo_pw
+```
+
+```
+-rw------- 1 dbops dbops 33 Dec  9 20:09 /home/dbops/.mongo_pw
+```
+
+Windows note: `chmod 600` in Git Bash does not set Windows permissions. Use a folder only your Windows
+account can open, or remove other users in the file's Properties > Security tab.
+
+Output, the same for A and B (real run, 3 servers):
+
+```
+[1] 127.0.0.1:27101
+[2] 127.0.0.1:27102
+[3] 127.0.0.1:27103
+
+Overall status: OK (3 servers: 3 OK, 0 WARN, 0 CRITICAL)
+Reports written:
+  /home/dbops/mongo-health-check/reports/mongo_health_20261209_200939.html
+  /home/dbops/mongo-health-check/reports/mongo_health_20261209_200939.txt
+  /home/dbops/mongo-health-check/reports/mongo_health_20261209_200939.csv
+```
+
+All three servers logged in:
+
+```
+  Login            ok (user ci_dbops, authSource admin)  OK
+```
+
+In both runs the password was not found anywhere in the screen output or in the HTML, TXT and CSV reports.
+
+## 13. Daily cron job on the Linux jump box
+
+Use the password file, because cron has no terminal and nothing is typed in.
+
+```
+## in mongo_health_check.conf
+password_env =
+password_file = /home/dbops/.mongo_pw
+mongosh_path = /opt/mongosh/bin/mongosh
+jq_path = /usr/bin/jq
+```
+
+Cron has a minimal PATH, so a program that works in your terminal may not be found by cron.
+Give full paths in `mongosh_path` and `jq_path`, or set PATH at the top of the crontab.
+
+Add the job with `crontab -e`:
+
+```
+# every day at 07:00 IST
+0 7 * * * /home/dbops/mongo-health-check/mongo_health_check.sh -c /home/dbops/mongo-health-check/mongo_health_check.conf >> /home/dbops/mongo-health-check/logs/mongo_health_check.log 2>&1
+```
+
+If the jump box clock is not on IST, put `CRON_TZ=Asia/Kolkata` on the line above the job.
+
+Log file after the run (real run, started with a minimal PATH like cron's):
+
+```
+[1] 127.0.0.1:27101
+[2] 127.0.0.1:27102
+[3] 127.0.0.1:27103
+
+Overall status: OK (3 servers: 3 OK, 0 WARN, 0 CRITICAL)
+Reports written:
+  /home/dbops/mongo-health-check/reports/mongo_health_20261209_201018.html
+  /home/dbops/mongo-health-check/reports/mongo_health_20261209_201018.txt
+  /home/dbops/mongo-health-check/reports/mongo_health_20261209_201018.csv
+```
+
+## 14. Only HTML output
+
+```
+## in mongo_health_check.conf
+output_formats = html
+```
+
+```bash
+./mongo_health_check.sh
+```
+
+Output (real run): only the `.html` file is written, and only its path is printed.
+
+```
+[1] 127.0.0.1:27101
+[2] 127.0.0.1:27102
+[3] 127.0.0.1:27103
+
+Overall status: OK (3 servers: 3 OK, 0 WARN, 0 CRITICAL)
+Reports written:
+  /home/dbops/mongo-health-check/reports/mongo_health_20261209_201004.html
+```
